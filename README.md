@@ -12,7 +12,7 @@ L'objectif ici est pour les détenues âgées, ou autres, n'ayant jamais reçu d
 
 Il y a ici un fichier HTML avec du script dedans : un éditeur type **Visual Studio Code**, avec la possibilité d'apprendre le **HTML**, le **CSS** et le **JavaScript**.
 
-- [Éditeur.html](./Editeur.html)
+- [Éditeur.html](./messagerie-atelier.html)
 
 
 
