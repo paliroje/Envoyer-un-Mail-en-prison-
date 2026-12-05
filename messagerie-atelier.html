@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messagerie</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.4 Roboto,"Segoe UI",Arial,sans-serif;color:#202124;background:#f6f8fc;display:flex;flex-direction:column;overflow:hidden}
+svg{width:20px;height:20px;fill:currentColor;flex:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.ib{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#444746}
+.ib:hover{background:rgba(60,64,67,.1)}
+/* top bar */
+#top{display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;height:64px}
+.brand{display:flex;align-items:center;gap:8px;font-size:22px;color:#5f6368;width:220px;padding-left:4px}
+.brand svg{width:30px;height:30px;color:#c5221f}
+#search{flex:1;max-width:720px;display:flex;align-items:center;gap:8px;background:#e9eef6;border-radius:24px;padding:0 16px;height:48px}
+#search input{flex:1;border:0;background:none;font-size:16px;outline:0}
+#search:focus-within{background:#fff;box-shadow:0 1px 3px rgba(60,64,67,.3)}
+.sp{flex:1}
+#helpBtn{border:1px solid #747775;border-radius:18px;padding:6px 14px;color:#0b57d0;font-weight:500}
+#helpBtn.on{background:#d3e3fd;border-color:#d3e3fd}
+.avatar{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:500;font-size:16px;flex:none}
+/* body */
+#app{flex:1;display:flex;min-height:0}
+#side{width:256px;padding:8px 12px 0 8px;overflow:auto;transition:width .15s}
+#side.mini{width:0;padding:0;overflow:hidden}
+#compose{display:flex;align-items:center;gap:12px;background:#c2e7ff;border-radius:16px;padding:0 24px 0 16px;height:56px;font-size:15px;font-weight:500;color:#001d35;margin:8px 0 16px;box-shadow:0 1px 2px rgba(60,64,67,.3)}
+#compose:hover{box-shadow:0 2px 6px rgba(60,64,67,.4)}
+#compose svg{width:24px;height:24px}
+.nav{display:flex;align-items:center;gap:16px;width:100%;height:32px;padding:0 12px 0 18px;border-radius:0 16px 16px 0;margin-left:-8px;padding-left:26px;font-size:14px;text-align:left}
+.nav:hover{background:#eaebef}
+.nav.on{background:#d3e3fd;font-weight:700}
+.nav span.n{margin-left:auto;font-size:12px;font-weight:700}
+#main{flex:1;background:#fff;border-radius:16px;margin:0 16px 16px 0;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+#tools{display:flex;align-items:center;gap:4px;padding:4px 12px;border-bottom:1px solid #e0e0e0;min-height:48px}
+#tools .count{margin-left:auto;color:#5f6368;font-size:12px}
+#list{flex:1;overflow:auto}
+.row{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 8px;border-bottom:1px solid #f1f3f4;cursor:pointer;background:#f2f6fc;color:#444746;white-space:nowrap}
+.row:hover{box-shadow:inset 1px 0 0 #dadce0,inset -1px 0 0 #dadce0,0 1px 2px 0 rgba(60,64,67,.3);z-index:1;position:relative}
+.row.unread{background:#fff;color:#202124;font-weight:700}
+.row .who{width:200px;overflow:hidden;text-overflow:ellipsis;flex:none}
+.row .mid{flex:1;overflow:hidden;text-overflow:ellipsis}
+.row .mid i{font-style:normal;font-weight:400;color:#5f6368}
+.row .t{font-size:12px;flex:none;margin-left:8px}
+.row input{margin:0 6px 0 8px;width:16px;height:16px}
+.star{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:#c4c7c5;flex:none}
+.star.on{color:#f4b400}
+.empty{text-align:center;color:#5f6368;margin-top:80px;font-size:16px}
+/* hint banner */
+#hint{display:none;margin:12px 16px 4px;padding:10px 14px;background:#fef7e0;border-left:4px solid #f9ab00;border-radius:4px;font-size:14px;white-space:normal}
+body.guide #hint{display:block}
+/* reading */
+#read{padding:16px 24px 24px 24px;overflow:auto}
+#read h1{font-size:22px;font-weight:400;margin:8px 0 20px}
+.head{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.head .nm b{font-size:14px}.head .nm span{color:#5f6368;font-size:12px}
+.head .nm div{color:#5f6368;font-size:12px}
+.mbody{white-space:pre-wrap;font-size:14px;line-height:1.6;margin-left:52px;max-width:760px}
+.actions{margin:28px 0 0 52px;display:flex;gap:12px}
+.btn2{border:1px solid #747775;border-radius:18px;padding:8px 20px;font-weight:500;color:#444746}
+.btn2:hover{background:#f6f8fc}
+/* compose window */
+#win{position:fixed;right:24px;bottom:0;width:520px;max-width:100vw;height:520px;max-height:92vh;background:#fff;border-radius:12px 12px 0 0;box-shadow:0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12),0 5px 5px -3px rgba(0,0,0,.2);display:none;flex-direction:column;z-index:20}
+#win.open{display:flex}
+#wh{background:#f2f6fc;border-radius:12px 12px 0 0;padding:0 8px 0 16px;height:40px;display:flex;align-items:center;font-weight:500;font-size:14px}
+#wh .sp{flex:1}
+#wh .ib{width:32px;height:32px}
+#tip{display:none;background:#fef7e0;border-left:4px solid #f9ab00;padding:8px 12px;font-size:13px;margin:8px 12px 0}
+body.guide #tip{display:block}
+.fld{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e8eaed;margin:0 16px;min-height:40px;position:relative}
+.fld label{color:#5f6368;width:44px;flex:none}
+.fld input{flex:1;border:0;outline:0;font-size:14px;height:38px;background:none}
+#sugg{position:absolute;left:44px;top:40px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);border-radius:6px;z-index:5;display:none;min-width:280px;padding:4px 0}
+#sugg div{display:flex;gap:10px;align-items:center;padding:6px 12px;cursor:pointer}
+#sugg div:hover{background:#f1f3f4}
+#sugg small{color:#5f6368;display:block}
+#txt{flex:1;border:0;outline:0;resize:none;padding:12px 16px;font:14px/1.5 Arial,sans-serif}
+#err{display:none;color:#b3261e;padding:4px 16px;font-size:13px}
+#wf{display:flex;align-items:center;gap:8px;padding:12px 16px}
+#send{background:#0b57d0;color:#fff;border-radius:18px;padding:0 24px;height:36px;font-weight:500;font-size:14px}
+#send:hover{background:#0a4cb8;box-shadow:0 1px 3px rgba(60,64,67,.4)}
+#toast{position:fixed;left:24px;bottom:24px;background:#202124;color:#fff;padding:14px 20px;border-radius:6px;font-size:14px;display:none;z-index:30}
+@media (max-width:760px){.brand span{display:none}.brand{width:auto}#side{position:absolute;z-index:10;background:#f6f8fc;height:calc(100% - 64px)}#side.mini{width:0}.row .who{width:110px}#win{right:0;width:100vw}}
+</style>
+</head>
+<body class="guide">
+<div id="top">
+  <button class="ib" id="menu" title="Menu"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+  <div class="brand"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg><span>Messagerie</span></div>
+  <div id="search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 109.5 16a6.5 6.5 0 004.2-1.6l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg><input id="q" placeholder="Rechercher dans les messages" autocomplete="off"></div>
+  <div class="sp"></div>
+  <button id="helpBtn" class="on">Aide activée</button>
+  <span class="avatar" style="background:#188038" title="Moi">M</span>
+</div>
+<div id="app">
+  <aside id="side">
+    <button id="compose"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>Écrire</button>
+    <button class="nav on" data-f="inbox">Boîte de réception<span class="n" id="nInbox"></span></button>
+    <button class="nav" data-f="star">Messages suivis</button>
+    <button class="nav" data-f="sent">Messages envoyés</button>
+    <button class="nav" data-f="draft">Brouillons<span class="n" id="nDraft"></span></button>
+    <button class="nav" data-f="trash">Corbeille</button>
+    <p style="color:#5f6368;font-size:12px;margin:24px 12px">Simulation : aucun message ne quitte cet ordinateur.</p>
+    <button class="btn2" id="reset" style="margin:0 12px;font-size:12px;padding:4px 12px">Tout remettre à zéro</button>
+  </aside>
+  <section id="main"></section>
+</div>
+
+<div id="win">
+  <div id="wh"><span>Nouveau message</span><span class="sp"></span>
+    <button class="ib" id="wmin" title="Enregistrer et fermer"><svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg></button>
+    <button class="ib" id="wclose" title="Enregistrer et fermer"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+  </div>
+  <div id="tip"></div>
+  <div class="fld"><label for="to">À</label><input id="to" autocomplete="off"><div id="sugg"></div></div>
+  <div class="fld"><label for="subj">Objet</label><input id="subj" autocomplete="off"></div>
+  <textarea id="txt"></textarea>
+  <div id="err"></div>
+  <div id="wf"><button id="send">Envoyer</button><span class="sp"></span>
+    <button class="ib" id="discard" title="Supprimer le brouillon"><svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+var ICON={star:'<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>',
+trash:'<svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>',
+back:'<svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>',
+refresh:'<svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4a8 8 0 108 8h-2a6 6 0 11-1.76-4.24L13 11h7V4l-2.35 2.35z"/></svg>'};
+var CONTACTS=[
+ {name:"L’animateur de l’atelier",addr:"animateur@atelier.fr",color:"#1a73e8",reply:"Bonjour,\n\nBravo, j’ai bien reçu votre message ! Vous venez d’envoyer votre premier mail.\n\nVous pouvez maintenant essayer de répondre à d’autres personnes, ou de mettre un message en favori avec l’étoile.\n\nÀ bientôt,\nL’animateur"},
+ {name:"Sophie Martin",addr:"sophie.martin@exemple.fr",color:"#d93025",reply:"Coucou,\n\nMerci pour ton message, ça me fait très plaisir ! Je te réponds plus longuement bientôt.\n\nGrosses bises,\nSophie"},
+ {name:"Service d’accueil",addr:"accueil@association.fr",color:"#188038",reply:"Bonjour,\n\nNous avons bien reçu votre message. Nous reviendrons vers vous dans les meilleurs délais.\n\nCordialement,\nLe service d’accueil"}];
+var S=load()||{mails:[{id:1,f:"inbox",from:"animateur@atelier.fr",name:"L’animateur de l’atelier",to:"moi@exemple.fr",subject:"Bienvenue dans votre messagerie",body:"Bonjour,\n\nVoici votre boîte de réception : c’est ici qu’arrivent les messages que l’on vous envoie.\n\nPour essayer, cliquez sur « Écrire » en haut à gauche, puis envoyez-moi un petit bonjour. Mon adresse est animateur@atelier.fr\n\nÀ tout de suite,\nL’animateur",time:"09:00",unread:true,star:false}],next:2,draft:null};
+var folder="inbox",openId=null,sel={},draftId=null;
+var $=function(i){return document.getElementById(i)};
+function load(){try{return JSON.parse(localStorage.getItem("atelier-mail2"))}catch(e){return null}}
+function save(){try{localStorage.setItem("atelier-mail2",JSON.stringify(S))}catch(e){}}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function now(){return new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
+function color(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return"hsl("+h+",55%,42%)"}
+function contactOf(a){return CONTACTS.filter(function(c){return c.addr===a})[0]}
+function nameOf(a){var c=contactOf(a);return c?c.name:a}
+function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},3500)}
+var TITLES={inbox:"Boîte de réception",star:"Messages suivis",sent:"Messages envoyés",draft:"Brouillons",trash:"Corbeille"};
+var HINTS={inbox:"Voici votre boîte de réception. Les messages en gras sont ceux que vous n’avez pas encore lus. Cliquez sur un message pour l’ouvrir, ou sur « Écrire » pour envoyer un mail.",star:"Ici apparaissent les messages que vous avez marqués avec l’étoile, pour les retrouver facilement.",sent:"Ici se trouve une copie de chaque message que vous avez envoyé.",draft:"Les messages commencés mais pas envoyés sont gardés ici.",trash:"Les messages supprimés arrivent ici. Les supprimer à nouveau les efface définitivement."};
+function inFolder(m){return folder==="star"?(m.star&&m.f!=="trash"):m.f===folder}
+function render(){
+  document.querySelectorAll(".nav").forEach(function(b){b.classList.toggle("on",b.dataset.f===folder&&openId===null)});
+  var u=S.mails.filter(function(m){return m.f==="inbox"&&m.unread}).length;
+  $("nInbox").textContent=u||"";
+  var d=S.mails.filter(function(m){return m.f==="draft"}).length;$("nDraft").textContent=d||"";
+  document.title=(u?"("+u+") ":"")+"Messagerie";
+  if(openId!==null)return renderRead();
+  var q=$("q").value.trim().toLowerCase();
+  var list=S.mails.filter(inFolder).filter(function(m){return !q||(m.subject+m.body+m.from+m.to+m.name).toLowerCase().indexOf(q)>-1}).reverse();
+  var h='<div id="tools"><input type="checkbox" id="all" title="Tout sélectionner" style="margin:0 12px;width:16px;height:16px"><button class="ib" id="del" title="Supprimer">'+ICON.trash+'</button><button class="ib" id="ref" title="Actualiser">'+ICON.refresh+'</button><span class="count">'+list.length+' message'+(list.length>1?"s":"")+'</span></div>';
+  h+='<div id="hint">'+HINTS[folder]+'</div><div id="list">';
+  if(!list.length)h+='<div class="empty">'+(q?"Aucun résultat pour cette recherche.":"Rien à afficher ici.")+'</div>';
+  list.forEach(function(m){
+    var who=(folder==="sent"||folder==="draft")?"À : "+nameOf(m.to||"")||"(brouillon)":(m.name||nameOf(m.from));
+    if(m.f==="draft"&&!m.to)who="Brouillon";
+    var sn=m.body.replace(/\s+/g," ").slice(0,80);
+    h+='<div class="row'+(m.unread?" unread":"")+'" data-id="'+m.id+'"><input type="checkbox" data-s="'+m.id+'"'+(sel[m.id]?" checked":"")+'><span class="star'+(m.star?" on":"")+'" data-st="'+m.id+'" title="Suivre ce message">'+ICON.star+'</span><span class="who">'+esc(who)+'</span><span class="mid">'+esc(m.subject||"(sans objet)")+' <i>– '+esc(sn)+'</i></span><span class="t">'+esc(m.time)+'</span></div>';
+  });
+  $("main").innerHTML=h+"</div>";
+  $("all").onchange=function(){list.forEach(function(m){sel[m.id]=$("all").checked});render()};
+  $("del").onclick=function(){var ids=Object.keys(sel).filter(function(k){return sel[k]}).map(Number);if(!ids.length)return toast("Cochez d’abord un ou plusieurs messages.");remove(ids)};
+  $("ref").onclick=function(){render()};
+  document.querySelectorAll(".row").forEach(function(r){
+    r.onclick=function(e){
+      var t=e.target.closest("[data-st]");
+      if(t){var m=byId(+t.dataset.st);m.star=!m.star;save();return render()}
+      if(e.target.dataset.s){sel[e.target.dataset.s]=e.target.checked;return}
+      var id=+r.dataset.id,m=byId(id);
+      if(m.f==="draft")return openCompose(m);
+      openId=id;m.unread=false;save();render();
+    }});
+}
+function byId(id){return S.mails.filter(function(m){return m.id===id})[0]}
+function remove(ids){
+  ids.forEach(function(id){var m=byId(id);if(m.f==="trash")S.mails=S.mails.filter(function(x){return x.id!==id});else{m.f="trash"}});
+  sel={};openId=null;save();render();toast("Conversation déplacée dans la corbeille.");
+}
+function renderRead(){
+  var m=byId(openId);if(!m){openId=null;return render()}
+  var out=m.f==="sent";var addr=out?m.to:m.from;var nm=out?"Moi":(m.name||nameOf(m.from));
+  var h='<div id="tools"><button class="ib" id="back" title="Retour">'+ICON.back+'</button><button class="ib" id="del1" title="Supprimer">'+ICON.trash+'</button></div><div id="hint">Vous lisez un message. Pour y répondre, cliquez sur « Répondre » en bas. La flèche en haut à gauche vous ramène à la liste.</div>';
+  h+='<div id="read"><h1>'+esc(m.subject||"(sans objet)")+'</h1><div class="head"><span class="avatar" style="background:'+color(addr)+'">'+esc(nm.charAt(0).toUpperCase())+'</span><div class="nm"><b>'+esc(nm)+'</b> <span>&lt;'+esc(addr)+'&gt;</span><div>'+(out?"À : "+esc(nameOf(m.to)):"À : moi")+' · '+esc(m.time)+'</div></div></div><div class="mbody">'+esc(m.body)+'</div>';
+  if(!out&&m.from.indexOf("MAILER")===-1)h+='<div class="actions"><button class="btn2" id="rep">↩ Répondre</button></div>';
+  $("main").innerHTML=h+"</div>";
+  $("back").onclick=function(){openId=null;render()};
+  $("del1").onclick=function(){remove([m.id])};
+  if($("rep"))$("rep").onclick=function(){openCompose({to:m.from,subject:(/^re :/i.test(m.subject)?"":"Re : ")+m.subject,body:"\n\n\n"+nameOf(m.from)+" a écrit :\n> "+m.body.split("\n").join("\n> ")})};
+}
+/* compose */
+var TIPS={to:"① Écrivez l’adresse de la personne (exemple : sophie.martin@exemple.fr). Le signe @ est obligatoire. Vous pouvez aussi cliquer sur un contact proposé.",subj:"② L’objet, c’est le titre de votre message. Quelques mots suffisent : la personne le lit avant d’ouvrir le mail.",txt:"③ Écrivez votre message comme une lettre : bonjour, votre texte, puis une formule de politesse et votre prénom.",send:"④ Tout est prêt ? Cliquez sur le bouton bleu « Envoyer »."};
+function tip(k){$("tip").textContent=TIPS[k]}
+function openCompose(m){
+  m=m||{};draftId=m.id||null;
+  $("to").value=m.to||"";$("subj").value=m.subject||"";$("txt").value=m.body||"";
+  $("err").style.display="none";$("win").classList.add("open");tip("to");
+  (m.to?$("txt"):$("to")).focus();if(m.to&&!m.id)$("txt").setSelectionRange(0,0);
+}
+function closeCompose(saveDraft){
+  var to=$("to").value.trim(),su=$("subj").value.trim(),tx=$("txt").value.trim();
+  if(saveDraft&&(to||su||tx)){
+    var dm=draftId?byId(draftId):null;
+    if(!dm){dm={id:S.next++,f:"draft",from:"moi@exemple.fr",name:"Moi",star:false,unread:false};S.mails.push(dm)}
+    dm.to=to;dm.subject=su;dm.body=$("txt").value;dm.time=now();save();toast("Brouillon enregistré.");
+  }else if(draftId&&!saveDraft){S.mails=S.mails.filter(function(x){return x.id!==draftId});save()}
+  $("win").classList.remove("open");$("sugg").style.display="none";draftId=null;render();
+}
+function showSugg(){
+  var v=$("to").value.trim().toLowerCase();
+  var l=CONTACTS.filter(function(c){return !v||c.addr.indexOf(v)>-1||c.name.toLowerCase().indexOf(v)>-1});
+  if(!l.length){$("sugg").style.display="none";return}
+  $("sugg").innerHTML=l.map(function(c){return'<div data-a="'+c.addr+'"><span class="avatar" style="background:'+c.color+';width:28px;height:28px;font-size:13px">'+c.name.charAt(0)+'</span><span>'+esc(c.name)+'<small>'+esc(c.addr)+'</small></span></div>'}).join("");
+  $("sugg").style.display="block";
+  document.querySelectorAll("#sugg div").forEach(function(d){d.onmousedown=function(e){e.preventDefault();$("to").value=d.dataset.a;$("sugg").style.display="none";$("subj").focus()}});
+}
+function err(t){var e=$("err");e.textContent=t;e.style.display="block"}
+function sendMail(){
+  var to=$("to").value.trim().toLowerCase(),su=$("subj").value.trim(),tx=$("txt").value;
+  if(!to)return err("Indiquez au moins un destinataire dans le champ « À ».");
+  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(to))return err("Cette adresse n’est pas valide. Il faut un @ et une fin comme .fr ou .com, par exemple sophie.martin@exemple.fr");
+  if(draftId)S.mails=S.mails.filter(function(x){return x.id!==draftId});
+  S.mails.push({id:S.next++,f:"sent",from:"moi@exemple.fr",name:"Moi",to:to,subject:su,body:tx,time:now(),unread:false,star:false});
+  save();$("win").classList.remove("open");draftId=null;folder="sent";openId=null;render();toast("Message envoyé.");
+  var c=contactOf(to);
+  setTimeout(function(){
+    if(c)S.mails.push({id:S.next++,f:"inbox",from:c.addr,name:c.name,to:"moi@exemple.fr",subject:/^re :/i.test(su)?su:"Re : "+(su||"(sans objet)"),body:c.reply,time:now(),unread:true,star:false});
+    else S.mails.push({id:S.next++,f:"inbox",from:"MAILER-DAEMON@système",name:"Message automatique",to:"moi@exemple.fr",subject:"Message non remis",body:"Votre message envoyé à « "+to+" » n’a pas pu être livré : cette adresse n’existe pas.\n\nVérifiez qu’il n’y a pas de faute dans l’adresse, puis réessayez.",time:now(),unread:true,star:false});
+    save();toast("Nouveau message reçu dans la boîte de réception.");if(openId===null)render();else{var u=S.mails.filter(function(m){return m.f==="inbox"&&m.unread}).length;$("nInbox").textContent=u}
+  },3000);
+}
+$("compose").onclick=function(){openCompose()};
+$("wclose").onclick=$("wmin").onclick=function(){closeCompose(true)};
+$("discard").onclick=function(){closeCompose(false)};
+$("send").onclick=sendMail;
+$("to").onfocus=function(){tip("to");showSugg()};$("to").oninput=showSugg;$("to").onblur=function(){$("sugg").style.display="none"};
+$("subj").onfocus=function(){tip("subj")};$("txt").onfocus=function(){tip("txt")};
+$("send").onfocus=$("send").onmouseenter=function(){tip("send")};
+document.querySelectorAll(".nav").forEach(function(b){b.onclick=function(){folder=b.dataset.f;openId=null;sel={};$("q").value="";render()}});
+$("q").oninput=function(){openId=null;render()};
+$("menu").onclick=function(){$("side").classList.toggle("mini")};
+$("helpBtn").onclick=function(){var on=document.body.classList.toggle("guide");this.classList.toggle("on",on);this.textContent=on?"Aide activée":"Aide désactivée"};
+$("reset").onclick=function(){try{localStorage.removeItem("atelier-mail2")}catch(e){}location.reload()};
+render();
+</script>
+</body>
+</html>
